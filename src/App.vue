@@ -129,6 +129,49 @@ const formatTime = (milliseconds: number): string => {
   }
 }
 
+const exportToCSV = () => {
+  // CSVヘッダー
+  const headers = ['タスク名', 'イベントタイプ', '内容', '日時']
+  const rows = [headers]
+
+  // 各タスクのイベントをCSV行に変換
+  for (const task of tasks.value) {
+    for (const event of task.events) {
+      const eventTypeMap = {
+        'start': '開始',
+        'stop': '中断',
+        'memo': 'メモ'
+      }
+      const row = [
+        task.name,
+        eventTypeMap[event.eventType],
+        event.content,
+        new Date(event.createdAt).toLocaleString('ja-JP')
+      ]
+      rows.push(row)
+    }
+  }
+
+  // CSV文字列を作成
+  const csvContent = rows.map(row =>
+    row.map(cell => `"${cell}"`).join(',')
+  ).join('\n')
+
+  // BOM付きのCSVを作成（Excelで文字化けしないように）
+  const bom = '\uFEFF'
+  const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' })
+
+  // ダウンロードリンクを作成してクリック
+  const link = document.createElement('a')
+  const url = URL.createObjectURL(blob)
+  link.setAttribute('href', url)
+  link.setAttribute('download', `timetracker_${new Date().toISOString().slice(0, 10)}.csv`)
+  link.style.visibility = 'hidden'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
 const intervalId: Ref<number | null> = ref(null)
 
 onMounted(() => {
@@ -150,7 +193,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <h1>TimeTracker</h1>
+  <div class="header">
+    <h1>TimeTracker</h1>
+    <button @click="exportToCSV" class="export-button">CSVエクスポート</button>
+  </div>
   <div class="add-task">
     <input v-model="taskNameInput" />
     <button @click="addTask">追加</button>
@@ -184,6 +230,31 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.export-button {
+  background-color: #0066cc;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9em;
+}
+
+.export-button:hover {
+  background-color: #0052a3;
+}
+
 .add-task {
   display: flex;
   gap: 5px;
