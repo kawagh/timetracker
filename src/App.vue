@@ -193,14 +193,15 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="header">
-    <h1>TimeTracker</h1>
-    <button @click="exportToCSV" class="export-button">CSVエクスポート</button>
-  </div>
-  <div class="add-task">
-    <input v-model="taskNameInput" />
-    <button @click="addTask">追加</button>
-  </div>
+  <div class="app-container">
+    <div class="header">
+      <h1>TimeTracker</h1>
+      <button @click="exportToCSV" class="export-button">CSVエクスポート</button>
+    </div>
+    <div class="add-task">
+      <input v-model="taskNameInput" />
+      <button @click="addTask">追加</button>
+    </div>
   <div v-for="task in tasks" :key="task.id" class="task-container">
     <div class="task-row">
       <div class="task-name">
@@ -227,9 +228,14 @@ onUnmounted(() => {
       </div>
     </div>
   </div>
+  </div>
 </template>
 
 <style scoped>
+.app-container {
+  width: 400px;
+}
+
 .header {
   display: flex;
   justify-content: space-between;
