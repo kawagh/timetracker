@@ -200,7 +200,7 @@ onUnmounted(() => {
     </div>
     <div class="add-task">
       <input v-model="taskNameInput" />
-      <button @click="addTask">追加</button>
+      <button @click="addTask" class="btn-primary">追加</button>
     </div>
   <div v-for="task in tasks" :key="task.id" class="task-container">
     <div class="task-row">
@@ -208,13 +208,13 @@ onUnmounted(() => {
         <div>{{ task.name }}</div>
         <div class="task-time">合計: {{ formatTime(calculateTotalTime(task)) }}</div>
       </div>
-      <button v-if="!isTaskInProgress(task)" @click="startTask(task.id)">開始</button>
-      <button v-if="isTaskInProgress(task)" @click="stopTask(task.id)">中断</button>
-      <button @click="deleteTask(task.id)">削除</button>
+      <button v-if="!isTaskInProgress(task)" @click="startTask(task.id)" class="btn-success">開始</button>
+      <button v-if="isTaskInProgress(task)" @click="stopTask(task.id)" class="btn-warning">中断</button>
+      <button @click="deleteTask(task.id)" class="btn-danger">削除</button>
     </div>
     <div class="memo-row">
       <input v-model="memoInputs[task.id]" placeholder="メモを入力" />
-      <button @click="addMemo(task.id)">メモ追加</button>
+      <button @click="addMemo(task.id)" class="btn-secondary">メモ追加</button>
     </div>
     <div v-if="task.events.length > 0">
       <button @click="toggleExpand(task.id)" class="toggle-button">
@@ -245,40 +245,116 @@ onUnmounted(() => {
 
 .header h1 {
   margin: 0;
+  font-size: 1.5em;
+}
+
+button {
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9em;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+button:active {
+  transform: translateY(0);
 }
 
 .export-button {
-  background-color: #0066cc;
+  background-color: #2563eb;
   color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9em;
 }
 
 .export-button:hover {
-  background-color: #0052a3;
+  background-color: #1d4ed8;
+}
+
+.btn-primary {
+  background-color: #2563eb;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #1d4ed8;
+}
+
+.btn-success {
+  background-color: #10b981;
+  color: white;
+}
+
+.btn-success:hover {
+  background-color: #059669;
+}
+
+.btn-warning {
+  background-color: #f59e0b;
+  color: white;
+}
+
+.btn-warning:hover {
+  background-color: #d97706;
+}
+
+.btn-danger {
+  background-color: #ef4444;
+  color: white;
+}
+
+.btn-danger:hover {
+  background-color: #dc2626;
+}
+
+.btn-secondary {
+  background-color: #6b7280;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background-color: #4b5563;
 }
 
 .add-task {
   display: flex;
-  gap: 5px;
+  gap: 8px;
   margin-bottom: 20px;
 }
 
+.add-task input {
+  flex: 1;
+  padding: 6px 12px;
+  border: 2px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 0.9em;
+  transition: border-color 0.2s ease;
+}
+
+.add-task input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
 .task-container {
-  margin-bottom: 20px;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background-color: #f9fafb;
 }
 
 .task-row {
   display: flex;
-  gap: 5px;
+  gap: 8px;
   align-items: center;
   margin-bottom: 10px;
+  flex-wrap: wrap;
 }
 
 .task-name {
@@ -293,28 +369,43 @@ onUnmounted(() => {
 
 .memo-row {
   display: flex;
-  gap: 5px;
+  gap: 8px;
   margin-bottom: 10px;
 }
 
 .memo-row input {
   flex: 1;
+  padding: 6px 12px;
+  border: 2px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 0.9em;
+  transition: border-color 0.2s ease;
+}
+
+.memo-row input:focus {
+  outline: none;
+  border-color: #2563eb;
 }
 
 .toggle-button {
   background: none;
   border: none;
-  color: #0066cc;
+  color: #2563eb;
   cursor: pointer;
-  padding: 5px 0;
-  font-size: 0.9em;
+  padding: 8px 0;
+  font-size: 0.85em;
   text-align: left;
   width: 100%;
   margin-bottom: 5px;
+  font-weight: 500;
+  transition: none;
 }
 
 .toggle-button:hover {
-  text-decoration: underline;
+  color: #1d4ed8;
+  background: none;
+  transform: none;
+  box-shadow: none;
 }
 
 .memos-list {
@@ -325,10 +416,11 @@ onUnmounted(() => {
 .memo-item {
   display: flex;
   gap: 10px;
-  padding: 5px;
-  margin-bottom: 5px;
-  background-color: #f5f5f5;
-  border-radius: 3px;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
 }
 
 .memo-time {
