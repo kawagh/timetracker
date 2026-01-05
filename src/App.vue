@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref, type Ref } from 'vue';
 import { storage } from './utils/storage';
 import type { Task, Event } from './types/task';
 
@@ -8,6 +8,7 @@ const taskNameInput = ref("")
 type taskId = string;
 const memoInputs = ref<Record<taskId, string>>({})
 const expandedTasks = ref<Record<taskId, boolean>>({})
+const currentTime = ref(Date.now())
 
 const loadTasks = async () => {
   tasks.value = await storage.getTasks()
@@ -86,8 +87,63 @@ const isTaskInProgress = (task: Task): boolean => {
   return latestEvent.eventType === 'start'
 }
 
+const calculateTotalTime = (task: Task): number => {
+  const startStopEvents = task.events
+    .filter(e => e.eventType === 'start' || e.eventType === 'stop')
+    .sort((a, b) => a.createdAt - b.createdAt)
+
+  if (startStopEvents.length === 0) return 0
+
+  let totalTime = 0
+  let startTime: number | null = null
+
+  for (const event of startStopEvents) {
+    if (event.eventType === 'start') {
+      startTime = event.createdAt
+    } else if (event.eventType === 'stop' && startTime !== null) {
+      totalTime += event.createdAt - startTime
+      startTime = null
+    }
+  }
+
+  // 現在進行中の場合、現在時刻までの時間を加算
+  if (startTime !== null) {
+    totalTime += currentTime.value - startTime
+  }
+
+  return totalTime
+}
+
+const formatTime = (milliseconds: number): string => {
+  const totalSeconds = Math.floor(milliseconds / 1000)
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+
+  if (hours > 0) {
+    return `${hours}時間${minutes}分`
+  } else if (minutes > 0) {
+    return `${minutes}分${seconds}秒`
+  } else {
+    return `${seconds}秒`
+  }
+}
+
+const intervalId: Ref<number | null> = ref(null)
+
 onMounted(() => {
   loadTasks()
+
+  // 1秒ごとに現在時刻を更新
+  intervalId.value = window.setInterval(() => {
+    currentTime.value = Date.now()
+  }, 1000)
+})
+
+onUnmounted(() => {
+  if (intervalId.value !== null) {
+    clearInterval(intervalId.value)
+  }
 })
 
 
@@ -101,7 +157,10 @@ onMounted(() => {
   </div>
   <div v-for="task in tasks" :key="task.id" class="task-container">
     <div class="task-row">
-      <div>{{ task.name }}</div>
+      <div class="task-name">
+        <div>{{ task.name }}</div>
+        <div class="task-time">合計: {{ formatTime(calculateTotalTime(task)) }}</div>
+      </div>
       <button v-if="!isTaskInProgress(task)" @click="startTask(task.id)">開始</button>
       <button v-if="isTaskInProgress(task)" @click="stopTask(task.id)">中断</button>
       <button @click="deleteTask(task.id)">削除</button>
@@ -143,6 +202,16 @@ onMounted(() => {
   gap: 5px;
   align-items: center;
   margin-bottom: 10px;
+}
+
+.task-name {
+  flex: 1;
+}
+
+.task-time {
+  font-size: 0.85em;
+  color: #666;
+  margin-top: 2px;
 }
 
 .memo-row {
