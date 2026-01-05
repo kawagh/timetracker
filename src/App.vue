@@ -75,6 +75,17 @@ const toggleExpand = (taskId: string) => {
   expandedTasks.value[taskId] = !expandedTasks.value[taskId]
 }
 
+const isTaskInProgress = (task: Task): boolean => {
+  const startStopEvents = task.events.filter(e => e.eventType === 'start' || e.eventType === 'stop')
+  if (startStopEvents.length === 0) return false
+
+  const latestEvent = startStopEvents.reduce((latest, current) => {
+    return current.createdAt > latest.createdAt ? current : latest
+  })
+
+  return latestEvent.eventType === 'start'
+}
+
 onMounted(() => {
   loadTasks()
 })
@@ -91,8 +102,8 @@ onMounted(() => {
   <div v-for="task in tasks" :key="task.id" class="task-container">
     <div class="task-row">
       <div>{{ task.name }}</div>
-      <button @click="startTask(task.id)">開始</button>
-      <button @click="stopTask(task.id)">中断</button>
+      <button v-if="!isTaskInProgress(task)" @click="startTask(task.id)">開始</button>
+      <button v-if="isTaskInProgress(task)" @click="stopTask(task.id)">中断</button>
       <button @click="deleteTask(task.id)">削除</button>
     </div>
     <div class="memo-row">
