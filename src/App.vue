@@ -7,6 +7,7 @@ const tasks = ref<Task[]>([])
 const taskNameInput = ref("")
 type taskId = string;
 const memoInputs = ref<Record<taskId, string>>({})
+const expandedTasks = ref<Record<taskId, boolean>>({})
 
 const loadTasks = async () => {
   tasks.value = await storage.getTasks()
@@ -70,6 +71,10 @@ const addMemo = async (taskId: string) => {
   await loadTasks()
 }
 
+const toggleExpand = (taskId: string) => {
+  expandedTasks.value[taskId] = !expandedTasks.value[taskId]
+}
+
 onMounted(() => {
   loadTasks()
 })
@@ -94,10 +99,15 @@ onMounted(() => {
       <input v-model="memoInputs[task.id]" placeholder="メモを入力" />
       <button @click="addMemo(task.id)">メモ追加</button>
     </div>
-    <div v-if="task.events.length > 0" class="memos-list">
-      <div v-for="event in task.events" :key="event.id" class="memo-item">
-        <span class="memo-content">{{ event.content }}</span>
-        <span class="memo-time">{{ new Date(event.createdAt).toLocaleString('ja-JP') }}</span>
+    <div v-if="task.events.length > 0">
+      <button @click="toggleExpand(task.id)" class="toggle-button">
+        {{ expandedTasks[task.id] ? `▼ イベント履歴を非表示 (${task.events.length}件)` : `▶ イベント履歴を表示 (${task.events.length}件)` }}
+      </button>
+      <div v-if="expandedTasks[task.id]" class="memos-list">
+        <div v-for="event in task.events" :key="event.id" class="memo-item">
+          <span class="memo-content">{{ event.content }}</span>
+          <span class="memo-time">{{ new Date(event.createdAt).toLocaleString('ja-JP') }}</span>
+        </div>
       </div>
     </div>
   </div>
@@ -132,6 +142,22 @@ onMounted(() => {
 
 .memo-row input {
   flex: 1;
+}
+
+.toggle-button {
+  background: none;
+  border: none;
+  color: #0066cc;
+  cursor: pointer;
+  padding: 5px 0;
+  font-size: 0.9em;
+  text-align: left;
+  width: 100%;
+  margin-bottom: 5px;
+}
+
+.toggle-button:hover {
+  text-decoration: underline;
 }
 
 .memos-list {
