@@ -1,4 +1,4 @@
-import type { Task } from "@/types/task";
+import type { Event, Task } from "@/types/task";
 
 const TASKS_KEY = 'tasks'
 
@@ -22,5 +22,14 @@ export const storage = {
         const tasks = await this.getTasks()
         const filteredTasks = tasks.filter((task) => task.id !== taskId)
         await this.saveTasks(filteredTasks)
+    },
+
+    async addEvent(taskId: string, event: Event): Promise<void> {
+        const tasks = await this.getTasks()
+        const task = tasks.find((task) => task.id === taskId)
+        if (task) {
+            task.events.push(event)
+            await this.saveTasks(tasks)
+        }
     },
 }
