@@ -2,6 +2,9 @@
 import { onMounted, onUnmounted, ref, type Ref } from 'vue';
 import { storage } from './utils/storage';
 import type { Task, Event } from './types/task';
+import AppHeader from './components/AppHeader.vue';
+import AddTaskForm from './components/AddTaskForm.vue';
+import TaskCard from './components/TaskCard.vue';
 
 const tasks = ref<Task[]>([])
 const taskNameInput = ref("")
@@ -219,280 +222,44 @@ onUnmounted(() => {
   }
 })
 
-
+// エラーメッセージをクリアする処理を関数化
+const clearError = () => {
+  taskNameError.value = ''
+}
 </script>
 
 <template>
   <div class="app-container">
-    <div class="header">
-      <h1>TimeTracker</h1>
-      <button @click="exportToCSV" class="export-button">CSVエクスポート</button>
-    </div>
-    <div class="add-task">
-      <input v-model="taskNameInput" @input="taskNameError = ''" />
-      <button @click="addTask" class="btn-primary">追加</button>
-    </div>
-    <div class="error-message" :class="{ 'error-hidden': !taskNameError }">{{ taskNameError || 'あ' }}</div>
-    <div v-for="task in tasks" :key="task.id" class="task-container">
-      <div class="task-row">
-        <div class="task-name">
-          <div>{{ task.name }}</div>
-          <div class="task-time">合計: {{ formatTime(calculateTotalTime(task)) }}</div>
-        </div>
-        <button v-if="!isTaskInProgress(task)" @click="startTask(task.id)" class="btn-success">開始</button>
-        <button v-if="isTaskInProgress(task)" @click="stopTask(task.id)" class="btn-warning">中断</button>
-        <button @click="deleteTask(task.id)" class="btn-danger">削除</button>
-      </div>
-      <div class="memo-row">
-        <input v-model="memoInputs[task.id]" placeholder="メモを入力" />
-        <button @click="addMemo(task.id)" class="btn-secondary">メモ追加</button>
-      </div>
-      <div v-if="task.events.length > 0">
-        <button @click="toggleExpand(task.id)" class="toggle-button">
-          {{ expandedTasks[task.id] ? `▼ イベント履歴を非表示 (${task.events.length}件)` : `▶ イベント履歴を表示 (${task.events.length}件)`
-          }}
-        </button>
-        <div v-if="expandedTasks[task.id]" class="memos-list">
-          <div v-for="event in task.events" :key="event.id" class="memo-item">
-            <span class="memo-content">{{ event.content }}</span>
-            <span class="memo-time">{{ new Date(event.createdAt).toLocaleString('ja-JP') }}</span>
-            <button @click="deleteEvent(task.id, event.id)" class="btn-delete-event">×</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <AppHeader @export-csv="exportToCSV" />
+
+    <AddTaskForm
+      v-model="taskNameInput"
+      :error-message="taskNameError"
+      @update:model-value="clearError"
+      @add-task="addTask"
+    />
+
+    <TaskCard
+      v-for="task in tasks"
+      :key="task.id"
+      :task="task"
+      :is-in-progress="isTaskInProgress(task)"
+      :total-time-formatted="formatTime(calculateTotalTime(task))"
+      :memo-input="memoInputs[task.id] || ''"
+      :is-expanded="expandedTasks[task.id] || false"
+      @start-task="startTask(task.id)"
+      @stop-task="stopTask(task.id)"
+      @delete-task="deleteTask(task.id)"
+      @update:memo-input="memoInputs[task.id] = $event"
+      @add-memo="addMemo(task.id)"
+      @toggle-expand="toggleExpand(task.id)"
+      @delete-event="deleteEvent(task.id, $event)"
+    />
   </div>
 </template>
 
 <style scoped>
 .app-container {
   width: 400px;
-}
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.header h1 {
-  margin: 0;
-  font-size: 1.5em;
-}
-
-button {
-  border: none;
-  padding: 6px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.9em;
-  transition: all 0.2s ease;
-  font-weight: 500;
-}
-
-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-button:active {
-  transform: translateY(0);
-}
-
-.export-button {
-  background-color: #2563eb;
-  color: white;
-}
-
-.export-button:hover {
-  background-color: #1d4ed8;
-}
-
-.btn-primary {
-  background-color: #2563eb;
-  color: white;
-}
-
-.btn-primary:hover {
-  background-color: #1d4ed8;
-}
-
-.btn-success {
-  background-color: #10b981;
-  color: white;
-}
-
-.btn-success:hover {
-  background-color: #059669;
-}
-
-.btn-warning {
-  background-color: #f59e0b;
-  color: white;
-}
-
-.btn-warning:hover {
-  background-color: #d97706;
-}
-
-.btn-danger {
-  background-color: #ef4444;
-  color: white;
-}
-
-.btn-danger:hover {
-  background-color: #dc2626;
-}
-
-.btn-secondary {
-  background-color: #6b7280;
-  color: white;
-}
-
-.btn-secondary:hover {
-  background-color: #4b5563;
-}
-
-.add-task {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.add-task input {
-  flex: 1;
-  padding: 6px 12px;
-  border: 2px solid #e5e7eb;
-  border-radius: 6px;
-  font-size: 0.9em;
-  transition: border-color 0.2s ease;
-}
-
-.add-task input:focus {
-  outline: none;
-  border-color: #2563eb;
-}
-
-.error-message {
-  color: #ef4444;
-  font-size: 0.85em;
-  margin-top: -15px;
-  margin-bottom: 15px;
-  padding-left: 4px;
-  min-height: 1.2em;
-}
-
-.error-hidden {
-  visibility: hidden;
-}
-
-.task-container {
-  margin-bottom: 16px;
-  padding: 12px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background-color: #f9fafb;
-}
-
-.task-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
-}
-
-.task-name {
-  flex: 1;
-}
-
-.task-time {
-  font-size: 0.85em;
-  color: #666;
-  margin-top: 2px;
-}
-
-.memo-row {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.memo-row input {
-  flex: 1;
-  padding: 6px 12px;
-  border: 2px solid #e5e7eb;
-  border-radius: 6px;
-  font-size: 0.9em;
-  transition: border-color 0.2s ease;
-}
-
-.memo-row input:focus {
-  outline: none;
-  border-color: #2563eb;
-}
-
-.toggle-button {
-  background: none;
-  border: none;
-  color: #2563eb;
-  cursor: pointer;
-  padding: 8px 0;
-  font-size: 0.85em;
-  text-align: left;
-  width: 100%;
-  margin-bottom: 5px;
-  font-weight: 500;
-  transition: none;
-}
-
-.toggle-button:hover {
-  color: #1d4ed8;
-  background: none;
-  transform: none;
-  box-shadow: none;
-}
-
-.memos-list {
-  margin-left: 10px;
-  margin-top: 10px;
-}
-
-.memo-item {
-  display: flex;
-  gap: 10px;
-  padding: 8px 12px;
-  margin-bottom: 6px;
-  background-color: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  align-items: center;
-}
-
-.memo-time {
-  color: #666;
-  font-size: 0.85em;
-  white-space: nowrap;
-}
-
-.memo-content {
-  flex: 1;
-}
-
-.btn-delete-event {
-  background-color: transparent;
-  color: #ef4444;
-  padding: 2px 6px;
-  font-size: 1.2em;
-  line-height: 1;
-  min-width: auto;
-  transition: all 0.2s ease;
-}
-
-.btn-delete-event:hover {
-  background-color: #fee2e2;
-  transform: none;
-  box-shadow: none;
 }
 </style>
