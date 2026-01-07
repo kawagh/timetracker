@@ -33,6 +33,23 @@ const deleteTask = async (taskId: string) => {
 }
 
 const startTask = async (taskId: string) => {
+  // 他の進行中のタスクをすべて停止する
+  const inProgressTasks = tasks.value.filter(task =>
+    task.id !== taskId && isTaskInProgress(task)
+  )
+
+  for (const task of inProgressTasks) {
+    const stopEvent: Event = {
+      id: crypto.randomUUID(),
+      taskId: task.id,
+      eventType: 'stop',
+      content: '自動中断',
+      createdAt: Date.now()
+    }
+    await storage.addEvent(task.id, stopEvent)
+  }
+
+  // 指定されたタスクを開始する
   const event: Event = {
     id: crypto.randomUUID(),
     taskId: taskId,
