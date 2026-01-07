@@ -248,7 +248,12 @@ const clearError = () => {
       @add-task="addTask"
     />
 
-    <TransitionGroup name="task-list" tag="div">
+    <div v-if="tasks.length === 0" class="empty-state">
+      <p>タスクがありません</p>
+      <p class="empty-hint">上の入力欄からタスクを追加してください</p>
+    </div>
+
+    <TransitionGroup v-else name="task-list" tag="div">
       <TaskCard
         v-for="task in sortedTasks"
         :key="task.id"
@@ -295,5 +300,23 @@ const clearError = () => {
 .task-list-leave-to {
   opacity: 0;
   transform: translateX(30px);
+}
+
+/* 空の状態 */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #9ca3af;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 1.1em;
+}
+
+.empty-hint {
+  margin-top: 10px;
+  font-size: 0.9em;
+  color: #d1d5db;
 }
 </style>
