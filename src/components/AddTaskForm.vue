@@ -15,6 +15,7 @@ defineEmits<{
     <input
       :value="modelValue"
       @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+      placeholder="タスク名を入力してください"
     />
     <button @click="$emit('add-task')" class="btn-primary">追加</button>
   </div>
