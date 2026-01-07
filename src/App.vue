@@ -5,6 +5,7 @@ import type { Task, Event } from './types/task';
 
 const tasks = ref<Task[]>([])
 const taskNameInput = ref("")
+const taskNameError = ref("")
 type taskId = string;
 const memoInputs = ref<Record<taskId, string>>({})
 const expandedTasks = ref<Record<taskId, boolean>>({})
@@ -15,15 +16,22 @@ const loadTasks = async () => {
 }
 
 const addTask = async () => {
+  const taskName = taskNameInput.value.trim()
+  if (!taskName) {
+    taskNameError.value = 'タスク名を入力してください'
+    return
+  }
+
   const task: Task = {
     id: crypto.randomUUID(),
-    name: taskNameInput.value.trim(),
+    name: taskName,
     events: []
   }
 
   await storage.addTask(task)
 
   taskNameInput.value = ''
+  taskNameError.value = ''
   await loadTasks()
 }
 
@@ -221,9 +229,10 @@ onUnmounted(() => {
       <button @click="exportToCSV" class="export-button">CSVエクスポート</button>
     </div>
     <div class="add-task">
-      <input v-model="taskNameInput" />
+      <input v-model="taskNameInput" @input="taskNameError = ''" />
       <button @click="addTask" class="btn-primary">追加</button>
     </div>
+    <div v-if="taskNameError" class="error-message">{{ taskNameError }}</div>
   <div v-for="task in tasks" :key="task.id" class="task-container">
     <div class="task-row">
       <div class="task-name">
@@ -362,6 +371,14 @@ button:active {
 .add-task input:focus {
   outline: none;
   border-color: #2563eb;
+}
+
+.error-message {
+  color: #ef4444;
+  font-size: 0.85em;
+  margin-top: -15px;
+  margin-bottom: 15px;
+  padding-left: 4px;
 }
 
 .task-container {
