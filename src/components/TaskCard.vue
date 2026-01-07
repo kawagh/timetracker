@@ -5,8 +5,8 @@ defineProps<{
   task: Task
   isInProgress: boolean
   totalTimeFormatted: string
-  memoInput: string
-  isExpanded: boolean
+  memoInput?: string
+  isExpanded?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -15,7 +15,7 @@ const emit = defineEmits<{
   'delete-task': []
   'update:memo-input': [value: string]
   'add-memo': []
-  'toggle-expand': []
+  'update:is-expanded': [value: boolean]
   'delete-event': [eventId: string]
 }>()
 </script>
@@ -32,12 +32,12 @@ const emit = defineEmits<{
       <button @click="emit('delete-task')" class="btn-danger">削除</button>
     </div>
     <div class="memo-row">
-      <input :value="memoInput" @input="emit('update:memo-input', ($event.target as HTMLInputElement).value)"
+      <input :value="memoInput || ''" @input="emit('update:memo-input', ($event.target as HTMLInputElement).value)"
         placeholder="メモを入力" />
       <button @click="emit('add-memo')" class="btn-secondary">メモ追加</button>
     </div>
     <div v-if="task.events.length > 0">
-      <button @click="emit('toggle-expand')" class="toggle-button">
+      <button @click="emit('update:is-expanded', !isExpanded)" class="toggle-button">
         {{ isExpanded ? `▼ イベント履歴を非表示 (${task.events.length}件)` : `▶ イベント履歴を表示 (${task.events.length}件)` }}
       </button>
       <div v-if="isExpanded" class="memos-list">

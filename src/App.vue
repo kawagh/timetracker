@@ -105,10 +105,6 @@ const deleteEvent = async (taskId: string, eventId: string) => {
   await loadTasks()
 }
 
-const toggleExpand = (taskId: string) => {
-  expandedTasks.value[taskId] = !expandedTasks.value[taskId]
-}
-
 const isTaskInProgress = (task: Task): boolean => {
   const startStopEvents = task.events.filter(e => e.eventType === 'start' || e.eventType === 'stop')
   if (startStopEvents.length === 0) return false
@@ -245,14 +241,12 @@ const clearError = () => {
       :task="task"
       :is-in-progress="isTaskInProgress(task)"
       :total-time-formatted="formatTime(calculateTotalTime(task))"
-      :memo-input="memoInputs[task.id] || ''"
-      :is-expanded="expandedTasks[task.id] || false"
+      v-model:memo-input="memoInputs[task.id]"
+      v-model:is-expanded="expandedTasks[task.id]"
       @start-task="startTask(task.id)"
       @stop-task="stopTask(task.id)"
       @delete-task="deleteTask(task.id)"
-      @update:memo-input="memoInputs[task.id] = $event"
       @add-memo="addMemo(task.id)"
-      @toggle-expand="toggleExpand(task.id)"
       @delete-event="deleteEvent(task.id, $event)"
     />
   </div>
