@@ -32,4 +32,13 @@ export const storage = {
             await this.saveTasks(tasks)
         }
     },
+
+    async deleteEvent(taskId: string, eventId: string): Promise<void> {
+        const tasks = await this.getTasks()
+        const task = tasks.find((task) => task.id === taskId)
+        if (task) {
+            task.events = task.events.filter((event) => event.id !== eventId)
+            await this.saveTasks(tasks)
+        }
+    },
 }

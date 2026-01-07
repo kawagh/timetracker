@@ -89,6 +89,11 @@ const addMemo = async (taskId: string) => {
   await loadTasks()
 }
 
+const deleteEvent = async (taskId: string, eventId: string) => {
+  await storage.deleteEvent(taskId, eventId)
+  await loadTasks()
+}
+
 const toggleExpand = (taskId: string) => {
   expandedTasks.value[taskId] = !expandedTasks.value[taskId]
 }
@@ -241,6 +246,7 @@ onUnmounted(() => {
         <div v-for="event in task.events" :key="event.id" class="memo-item">
           <span class="memo-content">{{ event.content }}</span>
           <span class="memo-time">{{ new Date(event.createdAt).toLocaleString('ja-JP') }}</span>
+          <button @click="deleteEvent(task.id, event.id)" class="btn-delete-event">×</button>
         </div>
       </div>
     </div>
@@ -438,6 +444,7 @@ button:active {
   background-color: white;
   border: 1px solid #e5e7eb;
   border-radius: 6px;
+  align-items: center;
 }
 
 .memo-time {
@@ -448,5 +455,21 @@ button:active {
 
 .memo-content {
   flex: 1;
+}
+
+.btn-delete-event {
+  background-color: transparent;
+  color: #ef4444;
+  padding: 2px 6px;
+  font-size: 1.2em;
+  line-height: 1;
+  min-width: auto;
+  transition: all 0.2s ease;
+}
+
+.btn-delete-event:hover {
+  background-color: #fee2e2;
+  transform: none;
+  box-shadow: none;
 }
 </style>
