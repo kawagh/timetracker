@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, type Ref } from 'vue';
+import { onMounted, onUnmounted, ref, computed, type Ref } from 'vue';
 import { storage } from './utils/storage';
 import type { Task, Event } from './types/task';
 import AppHeader from './components/AppHeader.vue';
@@ -13,6 +13,19 @@ type taskId = string;
 const memoInputs = ref<Record<taskId, string>>({})
 const expandedTasks = ref<Record<taskId, boolean>>({})
 const currentTime = ref(Date.now())
+
+// 最新イベント時刻でソートされたタスク
+const sortedTasks = computed(() => {
+  return [...tasks.value].sort((a, b) => {
+    const aLatestTime = a.events.length > 0
+      ? Math.max(...a.events.map(e => e.createdAt))
+      : 0
+    const bLatestTime = b.events.length > 0
+      ? Math.max(...b.events.map(e => e.createdAt))
+      : 0
+    return bLatestTime - aLatestTime // 降順（新しい順）
+  })
+})
 
 const loadTasks = async () => {
   tasks.value = await storage.getTasks()
@@ -236,7 +249,7 @@ const clearError = () => {
     />
 
     <TaskCard
-      v-for="task in tasks"
+      v-for="task in sortedTasks"
       :key="task.id"
       :task="task"
       :is-in-progress="isTaskInProgress(task)"
