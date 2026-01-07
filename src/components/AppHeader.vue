@@ -1,4 +1,8 @@
 <script setup lang="ts">
+defineProps<{
+  hasEvents: boolean
+}>()
+
 defineEmits<{
   'export-csv': []
 }>()
@@ -7,7 +11,7 @@ defineEmits<{
 <template>
   <div class="header">
     <h1>TimeTracker</h1>
-    <button @click="$emit('export-csv')" class="export-button">CSVエクスポート</button>
+    <button @click="$emit('export-csv')" :disabled="!hasEvents" class="export-button">CSVエクスポート</button>
   </div>
 </template>
 
@@ -44,5 +48,18 @@ defineEmits<{
 
 .export-button:active {
   transform: translateY(0);
+}
+
+.export-button:disabled {
+  background-color: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.export-button:disabled:hover {
+  background-color: #9ca3af;
+  transform: none;
+  box-shadow: none;
 }
 </style>

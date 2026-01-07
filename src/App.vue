@@ -27,6 +27,11 @@ const sortedTasks = computed(() => {
   })
 })
 
+// イベント履歴が存在するかどうか
+const hasEvents = computed(() => {
+  return tasks.value.some(task => task.events.length > 0)
+})
+
 const loadTasks = async () => {
   tasks.value = await storage.getTasks()
 }
@@ -240,7 +245,7 @@ const clearError = () => {
 
 <template>
   <div class="app-container">
-    <AppHeader @export-csv="exportToCSV" />
+    <AppHeader :has-events="hasEvents" @export-csv="exportToCSV" />
 
     <AddTaskForm
       v-model="taskNameInput"
