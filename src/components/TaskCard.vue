@@ -9,7 +9,7 @@ defineProps<{
   isExpanded: boolean
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   'start-task': []
   'stop-task': []
   'delete-task': []
@@ -27,27 +27,24 @@ defineEmits<{
         <div>{{ task.name }}</div>
         <div class="task-time">合計: {{ totalTimeFormatted }}</div>
       </div>
-      <button v-if="!isInProgress" @click="$emit('start-task')" class="btn-success">開始</button>
-      <button v-if="isInProgress" @click="$emit('stop-task')" class="btn-warning">中断</button>
-      <button @click="$emit('delete-task')" class="btn-danger">削除</button>
+      <button v-if="!isInProgress" @click="emit('start-task')" class="btn-success">開始</button>
+      <button v-if="isInProgress" @click="emit('stop-task')" class="btn-warning">中断</button>
+      <button @click="emit('delete-task')" class="btn-danger">削除</button>
     </div>
     <div class="memo-row">
-      <input
-        :value="memoInput"
-        @input="$emit('update:memo-input', ($event.target as HTMLInputElement).value)"
-        placeholder="メモを入力"
-      />
-      <button @click="$emit('add-memo')" class="btn-secondary">メモ追加</button>
+      <input :value="memoInput" @input="emit('update:memo-input', ($event.target as HTMLInputElement).value)"
+        placeholder="メモを入力" />
+      <button @click="emit('add-memo')" class="btn-secondary">メモ追加</button>
     </div>
     <div v-if="task.events.length > 0">
-      <button @click="$emit('toggle-expand')" class="toggle-button">
+      <button @click="emit('toggle-expand')" class="toggle-button">
         {{ isExpanded ? `▼ イベント履歴を非表示 (${task.events.length}件)` : `▶ イベント履歴を表示 (${task.events.length}件)` }}
       </button>
       <div v-if="isExpanded" class="memos-list">
         <div v-for="event in task.events" :key="event.id" class="memo-item">
           <span class="memo-content">{{ event.content }}</span>
           <span class="memo-time">{{ new Date(event.createdAt).toLocaleString('ja-JP') }}</span>
-          <button @click="$emit('delete-event', event.id)" class="btn-delete-event">×</button>
+          <button @click="emit('delete-event', event.id)" class="btn-delete-event">×</button>
         </div>
       </div>
     </div>
