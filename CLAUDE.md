@@ -38,12 +38,16 @@ pnpm preview
 
 ```
 src/
-├── main.ts          # Vueアプリのエントリーポイント
-├── App.vue          # タスク管理UIのメインコンポーネント
+├── main.ts                    # Vueアプリのエントリーポイント
+├── App.vue                    # タスク管理UIのメインコンポーネント
+├── components/
+│   ├── AppHeader.vue          # ヘッダー（CSVエクスポート機能を含む）
+│   ├── AddTaskForm.vue        # タスク追加フォーム
+│   └── TaskCard.vue           # 個別タスクの表示・操作コンポーネント
 ├── types/
-│   └── task.ts      # Task、Event、EventTypeの型定義
+│   └── task.ts                # Task、Event、EventTypeの型定義
 └── utils/
-    └── storage.ts   # Chrome storage APIのラッパー
+    └── storage.ts             # Chrome storage APIのラッパー
 ```
 
 ### データモデル
@@ -61,17 +65,21 @@ src/
 
 ### タイムトラッキングのロジック
 
-- タスクの状態はイベント履歴を分析して判定: 最新の'start'または'stop'イベントでタスクが進行中かどうかを決定
-- 合計時間の計算: ソートされたstart/stopイベントを反復処理し、各start-stopペア間の時間を合算
+- タスクの状態はイベント履歴を分析して判定: 最新の'start'または'stop'イベントでタスクが進行中かどうかを決定 (App.vue:121-130)
+- 合計時間の計算: ソートされたstart/stopイベントを反復処理し、各start-stopペア間の時間を合算 (App.vue:132-157)
 - 進行中のタスクの場合、最後の'start'イベントから現在時刻までの時間を含める
 - `currentTime` refが`setInterval`で毎秒更新され、ページをリロードせずにリアルタイム表示を実現
+- タスク開始時、他の進行中のタスクは自動的に停止される (App.vue:59-74)
 
 ### UIの機能
 
 - タスクごとのイベント履歴の折りたたみ機能（デフォルト: 折りたたみ状態）
 - 進行中タスクの累計時間のリアルタイム表示
-- CSV エクスポート機能（Excelで正しく開けるようBOM付き）
+- CSV エクスポート機能（Excelで正しく開けるようBOM付き、App.vue:174-215）
 - タスクの状態に応じた動的なボタン表示（「開始」または「中断」ボタンを切り替え）
+- 最新イベント時刻順でタスクをソート表示（App.vue:18-28）
+- タスク並び替え時のアニメーション（TransitionGroup使用）
+- タスクがない時の空の状態メッセージ
 
 ### 型定義
 
