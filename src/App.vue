@@ -232,34 +232,35 @@ onUnmounted(() => {
       <input v-model="taskNameInput" @input="taskNameError = ''" />
       <button @click="addTask" class="btn-primary">追加</button>
     </div>
-    <div v-if="taskNameError" class="error-message">{{ taskNameError }}</div>
-  <div v-for="task in tasks" :key="task.id" class="task-container">
-    <div class="task-row">
-      <div class="task-name">
-        <div>{{ task.name }}</div>
-        <div class="task-time">合計: {{ formatTime(calculateTotalTime(task)) }}</div>
+    <div class="error-message" :class="{ 'error-hidden': !taskNameError }">{{ taskNameError || 'あ' }}</div>
+    <div v-for="task in tasks" :key="task.id" class="task-container">
+      <div class="task-row">
+        <div class="task-name">
+          <div>{{ task.name }}</div>
+          <div class="task-time">合計: {{ formatTime(calculateTotalTime(task)) }}</div>
+        </div>
+        <button v-if="!isTaskInProgress(task)" @click="startTask(task.id)" class="btn-success">開始</button>
+        <button v-if="isTaskInProgress(task)" @click="stopTask(task.id)" class="btn-warning">中断</button>
+        <button @click="deleteTask(task.id)" class="btn-danger">削除</button>
       </div>
-      <button v-if="!isTaskInProgress(task)" @click="startTask(task.id)" class="btn-success">開始</button>
-      <button v-if="isTaskInProgress(task)" @click="stopTask(task.id)" class="btn-warning">中断</button>
-      <button @click="deleteTask(task.id)" class="btn-danger">削除</button>
-    </div>
-    <div class="memo-row">
-      <input v-model="memoInputs[task.id]" placeholder="メモを入力" />
-      <button @click="addMemo(task.id)" class="btn-secondary">メモ追加</button>
-    </div>
-    <div v-if="task.events.length > 0">
-      <button @click="toggleExpand(task.id)" class="toggle-button">
-        {{ expandedTasks[task.id] ? `▼ イベント履歴を非表示 (${task.events.length}件)` : `▶ イベント履歴を表示 (${task.events.length}件)` }}
-      </button>
-      <div v-if="expandedTasks[task.id]" class="memos-list">
-        <div v-for="event in task.events" :key="event.id" class="memo-item">
-          <span class="memo-content">{{ event.content }}</span>
-          <span class="memo-time">{{ new Date(event.createdAt).toLocaleString('ja-JP') }}</span>
-          <button @click="deleteEvent(task.id, event.id)" class="btn-delete-event">×</button>
+      <div class="memo-row">
+        <input v-model="memoInputs[task.id]" placeholder="メモを入力" />
+        <button @click="addMemo(task.id)" class="btn-secondary">メモ追加</button>
+      </div>
+      <div v-if="task.events.length > 0">
+        <button @click="toggleExpand(task.id)" class="toggle-button">
+          {{ expandedTasks[task.id] ? `▼ イベント履歴を非表示 (${task.events.length}件)` : `▶ イベント履歴を表示 (${task.events.length}件)`
+          }}
+        </button>
+        <div v-if="expandedTasks[task.id]" class="memos-list">
+          <div v-for="event in task.events" :key="event.id" class="memo-item">
+            <span class="memo-content">{{ event.content }}</span>
+            <span class="memo-time">{{ new Date(event.createdAt).toLocaleString('ja-JP') }}</span>
+            <button @click="deleteEvent(task.id, event.id)" class="btn-delete-event">×</button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
   </div>
 </template>
 
@@ -379,6 +380,11 @@ button:active {
   margin-top: -15px;
   margin-bottom: 15px;
   padding-left: 4px;
+  min-height: 1.2em;
+}
+
+.error-hidden {
+  visibility: hidden;
 }
 
 .task-container {
