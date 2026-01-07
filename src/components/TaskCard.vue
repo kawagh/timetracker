@@ -40,13 +40,13 @@ const emit = defineEmits<{
       <button @click="emit('update:is-expanded', !isExpanded)" class="toggle-button">
         {{ isExpanded ? `▼ イベント履歴を非表示 (${task.events.length}件)` : `▶ イベント履歴を表示 (${task.events.length}件)` }}
       </button>
-      <div v-if="isExpanded" class="memos-list">
+      <TransitionGroup v-if="isExpanded" name="event-list" tag="div" class="memos-list">
         <div v-for="event in task.events" :key="event.id" class="memo-item">
           <span class="memo-content">{{ event.content }}</span>
           <span class="memo-time">{{ new Date(event.createdAt).toLocaleString('ja-JP') }}</span>
           <button @click="emit('delete-event', event.id)" class="btn-delete-event">×</button>
         </div>
-      </div>
+      </TransitionGroup>
     </div>
   </div>
 </template>
@@ -249,5 +249,30 @@ const emit = defineEmits<{
   background-color: #fee2e2;
   transform: none;
   box-shadow: none;
+}
+
+/* イベントリストのトランジションアニメーション */
+.event-list-move {
+  transition: all 0.5s ease;
+}
+
+.event-list-enter-active {
+  transition: all 0.3s ease;
+}
+
+.event-list-leave-active {
+  transition: all 0.3s ease;
+  position: absolute;
+  width: calc(100% - 20px);
+}
+
+.event-list-enter-from {
+  opacity: 0;
+  transform: translateX(-30px);
+}
+
+.event-list-leave-to {
+  opacity: 0;
+  transform: translateX(30px);
 }
 </style>
