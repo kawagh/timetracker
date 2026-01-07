@@ -110,6 +110,7 @@ const addMemo = async (taskId: string) => {
   }
   await storage.addEvent(taskId, event)
   memoInputs.value[taskId] = ''
+  expandedTasks.value[taskId] = true
   await loadTasks()
 }
 
