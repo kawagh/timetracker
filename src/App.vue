@@ -248,25 +248,52 @@ const clearError = () => {
       @add-task="addTask"
     />
 
-    <TaskCard
-      v-for="task in sortedTasks"
-      :key="task.id"
-      :task="task"
-      :is-in-progress="isTaskInProgress(task)"
-      :total-time-formatted="formatTime(calculateTotalTime(task))"
-      v-model:memo-input="memoInputs[task.id]"
-      v-model:is-expanded="expandedTasks[task.id]"
-      @start-task="startTask(task.id)"
-      @stop-task="stopTask(task.id)"
-      @delete-task="deleteTask(task.id)"
-      @add-memo="addMemo(task.id)"
-      @delete-event="deleteEvent(task.id, $event)"
-    />
+    <TransitionGroup name="task-list" tag="div">
+      <TaskCard
+        v-for="task in sortedTasks"
+        :key="task.id"
+        :task="task"
+        :is-in-progress="isTaskInProgress(task)"
+        :total-time-formatted="formatTime(calculateTotalTime(task))"
+        v-model:memo-input="memoInputs[task.id]"
+        v-model:is-expanded="expandedTasks[task.id]"
+        @start-task="startTask(task.id)"
+        @stop-task="stopTask(task.id)"
+        @delete-task="deleteTask(task.id)"
+        @add-memo="addMemo(task.id)"
+        @delete-event="deleteEvent(task.id, $event)"
+      />
+    </TransitionGroup>
   </div>
 </template>
 
 <style scoped>
 .app-container {
   width: 400px;
+}
+
+/* トランジションアニメーション */
+.task-list-move {
+  transition: all 0.5s ease;
+}
+
+.task-list-enter-active {
+  transition: all 0.3s ease;
+}
+
+.task-list-leave-active {
+  transition: all 0.3s ease;
+  position: absolute;
+  width: 100%;
+}
+
+.task-list-enter-from {
+  opacity: 0;
+  transform: translateX(-30px);
+}
+
+.task-list-leave-to {
+  opacity: 0;
+  transform: translateX(30px);
 }
 </style>
